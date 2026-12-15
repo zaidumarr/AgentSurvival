@@ -1,5 +1,6 @@
 // Adaptive utility-based survival simulation.
 export function createSurvival(seed=42,mode="play",scenario="standard",profile=null){
+ const minStockToShare=2;
  const hint=profile?.skills?.cooperation;const cooperationBonus=Number.isFinite(hint)?4*Math.max(0,Math.min(1,hint)):0;
  let rng=Number(seed)>>>0;const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  const scenarios={standard:{hunger:5,thirst:6,heat:9,storm:5,regen:.5},drought:{hunger:5,thirst:9,heat:13,storm:5,regen:.23},winter:{hunger:7,thirst:6,heat:9,storm:12,regen:.35}};if(!Object.hasOwn(scenarios,scenario))throw new RangeError("Unknown scenario");const rules=scenarios[scenario];
@@ -22,7 +23,7 @@ export function createSurvival(seed=42,mode="play",scenario="standard",profile=n
  case "build":if(a.wood<2||c.shelter)return false;a.wood-=2;c.shelter=true;log(a,"Built a shelter");return true;
  case "rest":a.energy=clamp(a.energy+(c.shelter?30:18));if(c.shelter&&a.hunger>35&&a.thirst>35)a.health=clamp(a.health+8);return true;
  case "shareFood":
- case "shareWater":{const b=agents.find(b=>b.id===x.target&&b.id!==a.id&&b.alive&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=1);const k=x.type==="shareFood"?"food":"water";if(!b||a[k]<2)return false;a[k]--;b[k]++;a[k==="food"?"sharedFood":"sharedWater"]++;b[k==="food"?"receivedFood":"receivedWater"]++;log(a,"Shared "+k+" with "+b.name);return true;}
+ case "shareWater":{const b=agents.find(b=>b.id===x.target&&b.id!==a.id&&b.alive&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=1);const k=x.type==="shareFood"?"food":"water";if(!b||a[k]<minStockToShare)return false;a[k]--;b[k]++;a[k==="food"?"sharedFood":"sharedWater"]++;b[k==="food"?"receivedFood":"receivedWater"]++;log(a,"Shared "+k+" with "+b.name);return true;}
  case "wait":return true;
  default:return false;}
  }
@@ -31,7 +32,7 @@ export function createSurvival(seed=42,mode="play",scenario="standard",profile=n
  add({type:"rest"},a.energy<18?60:a.energy<45?24:1,"Recover");
  if(a.food&&a.hunger<=75)add({type:"eat"},(100-a.hunger)*a.weights.food,"Eat stored berries");
  if(a.water&&a.thirst<=75)add({type:"drink"},(100-a.thirst)*a.weights.water,"Drink stored water");
- for(const b of agents){if(b.id===a.id||!b.alive||(mode==="play"&&b.id===0)||Math.abs(a.x-b.x)+Math.abs(a.y-b.y)>1)continue;if(a.food>=3&&a.hunger>=50&&b.food===0&&b.hunger<35)add({type:"shareFood",target:b.id},35+cooperationBonus,"Help "+b.name+" with food");if(a.water>=3&&a.thirst>=50&&b.water===0&&b.thirst<35)add({type:"shareWater",target:b.id},40+cooperationBonus,"Help "+b.name+" with water");}
+ for(const b of agents){if(b.id===a.id||!b.alive||(mode==="play"&&b.id===0)||Math.abs(a.x-b.x)+Math.abs(a.y-b.y)>1)continue;if(a.food>=minStockToShare&&a.hunger>=50&&b.food===0&&b.hunger<35)add({type:"shareFood",target:b.id},35+cooperationBonus,"Help "+b.name+" with food");if(a.water>=minStockToShare&&a.thirst>=50&&b.water===0&&b.thirst<35)add({type:"shareWater",target:b.id},40+cooperationBonus,"Help "+b.name+" with water");}
  if(a.wood>=2&&!c.shelter)add({type:"build"},weather==="Storm"?55:20,"Build shelter");
  if(c.stock&&a.energy>=2){if(c.kind==="water")add({type:"gather"},a.water<2?28+(100-a.thirst)*.55:1,"Gather water");if(c.kind==="berries")add({type:"gather"},a.food<2?24+(100-a.hunger)*.55:1,"Gather berries");if(c.kind==="forest")add({type:"gather"},a.wood<2?weather==="Storm"?37:19:1,"Collect wood")}
  if(a.energy>=3)for(const p of paths(a)){if(!p.first)continue;const cell=at(p.x,p.y);let u=2/(1+(a.memory[p.x+","+p.y]||0)),goal="Explore";if(cell.stock&&cell.kind==="water"&&a.water<2){u=25+(100-a.thirst)*.65*a.weights.water;goal="Find water"}if(cell.stock&&cell.kind==="berries"&&a.food<2){u=22+(100-a.hunger)*.65*a.weights.food;goal="Find berries"}if(cell.stock&&cell.kind==="forest"&&a.wood<2){u=weather==="Storm"?40:22;goal="Find wood"}if(cell.shelter&&weather==="Storm"){u=Math.max(u,45*a.weights.shelter);goal="Reach shelter"}add({type:"move",...p.first},u-p.steps*5,goal)}
