@@ -31,3 +31,9 @@ Ideas: additional agent policies, scenarios, richer memory, telemetry, and acces
 ## v2: survival scenarios and adaptation inspector
 
 Choose Standard, Drought (higher hydration demand and lower regeneration) or Harsh winter (higher food demand and storm damage). Scenarios use the same map seed so pressure can be compared. Inspect agents' bounded priority weights, actual cumulative damage by cause, chosen utility and ranked alternatives. This is transparent heuristic adaptation, not a neural training result. Changing the scenario starts a fresh world.
+
+## P3: team survival prototype
+
+Nearby survivors can share food or water as an action, conserving inventory. AI agents consider assisting critically low neighbors only when their own supplies are sufficient; player actions explicitly choose to share with the first eligible nearby agent. All survivors can use existing shelters. Inspect resource gift counts and time spent sheltered. Formal teams, shelter ownership and evolutionary populations remain future tasks.
+
+Run `node scripts/benchmark.mjs` for a ten-seed, three-scenario JSON benchmark.
