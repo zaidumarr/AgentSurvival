@@ -27,3 +27,7 @@ This is a static site. In GitHub Settings → Pages, choose Deploy from a branch
 ## Contributing
 
 Ideas: additional agent policies, scenarios, richer memory, telemetry, and accessible interfaces. Licensed under MIT.
+
+## v2: survival scenarios and adaptation inspector
+
+Choose Standard, Drought (higher hydration demand and lower regeneration) or Harsh winter (higher food demand and storm damage). Scenarios use the same map seed so pressure can be compared. Inspect agents' bounded priority weights, actual cumulative damage by cause, chosen utility and ranked alternatives. This is transparent heuristic adaptation, not a neural training result. Changing the scenario starts a fresh world.
