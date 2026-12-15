@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createSurvival} from './engine.mjs';
+test('20 seeded survival simulations preserve invariants',()=>{for(let seed=1;seed<=20;seed++){const a=createSurvival(seed,'watch'),b=createSurvival(seed,'watch');while(!a.state().done){assert.ok(a.step());assert.ok(b.step());for(const p of a.state().agents){assert.ok([p.health,p.hunger,p.thirst,p.energy].every(n=>n>=0&&n<=100));assert.ok([p.wood,p.food,p.water].every(n=>n>=0))}}assert.deepEqual(a.state(),b.state());assert.equal(a.step(),false)}});
+test('invalid moves do not advance time',()=>{const a=createSurvival();assert.equal(a.step({type:'move',dx:99,dy:0}),false);assert.equal(a.state().turn,0)});
